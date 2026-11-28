@@ -32,11 +32,11 @@ jobs:
         run: |
           if [ "${{ env.gmxversion }}" == "main" ]; then
             # latest development branch
-            curl -Lfo gromacs_src.tar.gz https://gitlab.com/gromacs/gromacs/-/archive/main/gromacs-main.tar.gz
+            git clone --depth=1 --branch main https://gitlab.com/gromacs/gromacs.git gromacs-main
           else
             curl -Lfo gromacs_src.tar.gz ${{ env.gmxdownloadlink }}
+            tar xf gromacs_src.tar.gz
           fi
-          tar xf gromacs_src.tar.gz
           sed -i 's/${CMAKE_CXX17_STANDARD_COMPILE_OPTION}/-std c++17/g' "gromacs-${{ env.gmxversion }}/cmake/gmxManageNvccConfig.cmake"
           # remove 30, 35 and 37 for cuda 12
           ver=${{ env.gmxversion }}
