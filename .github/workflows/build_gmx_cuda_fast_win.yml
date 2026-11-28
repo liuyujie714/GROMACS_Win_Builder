@@ -32,7 +32,7 @@ jobs:
         run: |
           if [ "${{ env.gmxversion }}" == "main" ]; then
             # latest development branch
-            git clone --depth=1 --branch main https://gitlab.com/gromacs/gromacs.git gromacs-main
+            git clone -c core.longpaths=true --depth=1 --branch main https://gitlab.com/gromacs/gromacs.git gromacs-main
           else
             curl -Lfo gromacs_src.tar.gz ${{ env.gmxdownloadlink }}
             tar xf gromacs_src.tar.gz
