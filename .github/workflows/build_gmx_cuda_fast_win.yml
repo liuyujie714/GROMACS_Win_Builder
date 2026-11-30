@@ -45,11 +45,21 @@ jobs:
           fi
           curl -Lfo fftw_src.tar.gz ${{ env.fftwlink }}
           tar xf fftw_src.tar.gz
-
-      - name: Hdf5 if gmx>=2026
-        if: ${{ env.gmxversion == 'main' || startsWith(env.gmxversion, '2026') || startsWith(env.gmxversion, '2027') }}
+          
+      - name: Check if gmx>=2026
+        id: gmx_ge_2026
         run: |
-          #install hdf5
+          ver="${{ env.gmxversion }}"
+          y="${ver:0:4}"
+          if [[ "$ver" == "main" ]] || { [[ "$y" =~ ^[0-9]{4}$ ]] && (( y >= 2026 )); }; then
+            echo "match=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "match=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Hdf5 if gmx>=2026
+        if: steps.gmx_ge_2026.outputs.match == 'true'
+        run: |
           vcpkg install --triplet=x64-windows-release
           dir C:/vcpkg/packages
           
@@ -165,17 +175,16 @@ jobs:
         shell: bash
         run: |
           cd gromacs-${{ env.gmxversion }} && mkdir build && cd build
-          choco install ninja
           ver=${{ env.gmxversion }}
           cuda12opt=""
           if [[ "${{env.cudaversion}}" == "12.8" ]]; then
               cuda12opt="-DGMX_CUDA_TARGET_SM='100;120'"
           fi
-          if [[ "${ver%%.*}" =~ ^2026 ]] || [[ "$ver" == "main" ]]; then
+          if [[ "$ver" =~ ^[0-9]{4} ]] && (( ${ver:0:4} >= 2026 )) || [[ "$ver" == "main" ]]; then
             #fix missing header
             sed -i '/#include <vector>/a\#include <string>' ../src/gromacs/fileio/h5md/h5md_datasetbase.h
             #fix or from gmx commit 595a98b
-            if [[ "$ver" == "main" ]]; then
+            if [[ "$ver" == "main" || (( ${ver:0:4} >= 2027 )) ]]; then
               #grep -rlE 'static_assert\(.* or ' ../src | xargs sed -i.bak -E 's/(static_assert\(.*) or /\1 || /'
               ##fix MSVC
               #sed -i 's/constexpr gmx::EnumerationArray/extern const gmx::EnumerationArray/' ../src/gromacs/topology/ifunc.cpp
