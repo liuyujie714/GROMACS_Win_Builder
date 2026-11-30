@@ -185,7 +185,7 @@ jobs:
             #fix missing header
             sed -i '/#include <vector>/a\#include <string>' ../src/gromacs/fileio/h5md/h5md_datasetbase.h
             #fix or from gmx commit 595a98b
-            if [[ "$ver" == "main" || (( ${ver:0:4} >= 2027 )) ]]; then
+            if [[ "$ver" == "main" ]] || (( ${ver:0:4} >= 2027 )); then
               #grep -rlE 'static_assert\(.* or ' ../src | xargs sed -i.bak -E 's/(static_assert\(.*) or /\1 || /'
               ##fix MSVC
               #sed -i 's/constexpr gmx::EnumerationArray/extern const gmx::EnumerationArray/' ../src/gromacs/topology/ifunc.cpp
