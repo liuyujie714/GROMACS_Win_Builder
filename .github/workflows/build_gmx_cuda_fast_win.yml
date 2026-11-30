@@ -47,6 +47,7 @@ jobs:
           tar xf fftw_src.tar.gz
           
       - name: Check if gmx>=2026
+        shell: bash
         id: gmx_ge_2026
         run: |
           ver="${{ env.gmxversion }}"
